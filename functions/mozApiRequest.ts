@@ -1,61 +1,40 @@
 import type {
 	IExecuteFunctions,
-	IHttpRequestMethods,
 	IHttpRequestOptions,
 	IDataObject,
 } from 'n8n-workflow';
 
-const BASE_URL = 'https://lsapi.seomoz.com/v2';
+const BASE_URL = 'https://api.moz.com';
 
 export async function mozApiRequest(
 	this: IExecuteFunctions,
-	method: IHttpRequestMethods,
-	endpoint: string,
-	body: IDataObject = {},
+	method: string,
+	params: IDataObject = {},
 ): Promise<IDataObject | IDataObject[]> {
 	const options: IHttpRequestOptions = {
-		method,
-		url: `${BASE_URL}${endpoint}`,
+		method: 'POST',
+		url: `${BASE_URL}/jsonrpc`,
 		json: true,
+		body: {
+			jsonrpc: '2.0',
+			id: `n8n-moz-${Date.now()}-${Math.random().toString(36).substring(2, 15)}`,
+			method,
+			params: {
+				data: params,
+			},
+		},
 	};
 
-	if (Object.keys(body).length > 0) {
-		options.body = body;
+	const response = await this.helpers.httpRequestWithAuthentication.call(
+		this,
+		'mozApi',
+		options,
+	) as IDataObject;
+
+	if (response.error) {
+		const error = response.error as IDataObject;
+		throw new Error(`Moz API Error: ${error.message || JSON.stringify(error)}`);
 	}
 
-	return this.helpers.httpRequestWithAuthentication.call(this, 'mozApi', options);
+	return response.result as IDataObject | IDataObject[];
 }
-
-export async function mozApiRequestAllItems(
-	this: IExecuteFunctions,
-	method: IHttpRequestMethods,
-	endpoint: string,
-	body: IDataObject = {},
-	limit?: number,
-): Promise<IDataObject[]> {
-	const results: IDataObject[] = [];
-	let nextToken: string | undefined;
-	const requestLimit = limit || 50;
-
-	do {
-		const requestBody: IDataObject = { ...body, limit: Math.min(requestLimit, 50) };
-		if (nextToken) {
-			requestBody.next_token = nextToken;
-		}
-
-		const response = (await mozApiRequest.call(this, method, endpoint, requestBody)) as IDataObject;
-		
-		if (response.results && Array.isArray(response.results)) {
-			results.push(...(response.results as IDataObject[]));
-		}
-
-		nextToken = response.next_token as string | undefined;
-
-		if (limit && results.length >= limit) {
-			break;
-		}
-	} while (nextToken);
-
-	return limit ? results.slice(0, limit) : results;
-}
-

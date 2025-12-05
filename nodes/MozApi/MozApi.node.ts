@@ -17,7 +17,7 @@ export class MozApi implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Interact with Moz Links API V2 for SEO metrics and backlink analysis',
+		description: 'Interact with Moz Data API for SEO metrics and backlink analysis',
 		defaults: {
 			name: 'Moz API',
 		},
@@ -37,8 +37,8 @@ export class MozApi implements INodeType {
 				noDataExpression: true,
 				options: [
 					{
-						name: 'URL Metrics',
-						value: 'urlMetrics',
+						name: 'Site Metrics',
+						value: 'siteMetrics',
 					},
 					{
 						name: 'Anchor Text',
@@ -61,27 +61,11 @@ export class MozApi implements INodeType {
 						value: 'globalTopPages',
 					},
 					{
-						name: 'Global Top Root Domains',
-						value: 'globalTopRootDomains',
-					},
-					{
-						name: 'Link Intersect',
-						value: 'linkIntersect',
-					},
-					{
-						name: 'Final Redirect',
-						value: 'finalRedirect',
-					},
-					{
-						name: 'Index Metadata',
-						value: 'indexMetadata',
-					},
-					{
-						name: 'Usage Data',
-						value: 'usageData',
+						name: 'Quota',
+						value: 'quota',
 					},
 				],
-				default: 'urlMetrics',
+				default: 'siteMetrics',
 			},
 			{
 				displayName: 'Operation',
@@ -90,15 +74,21 @@ export class MozApi implements INodeType {
 				noDataExpression: true,
 				displayOptions: {
 					show: {
-						resource: ['urlMetrics'],
+						resource: ['siteMetrics'],
 					},
 				},
 				options: [
 					{
 						name: 'Get',
 						value: 'get',
-						description: 'Get URL metrics for one or more URLs',
-						action: 'Get URL metrics',
+						description: 'Get site metrics (DA, PA, Spam Score, etc.)',
+						action: 'Get site metrics',
+					},
+					{
+						name: 'Get Multiple',
+						value: 'getMultiple',
+						description: 'Get metrics for multiple sites',
+						action: 'Get multiple site metrics',
 					},
 				],
 				default: 'get',
@@ -110,226 +100,34 @@ export class MozApi implements INodeType {
 				noDataExpression: true,
 				displayOptions: {
 					show: {
-						resource: ['anchorText'],
+						resource: ['anchorText', 'linkingDomains', 'topPages', 'links', 'globalTopPages', 'quota'],
 					},
 				},
 				options: [
 					{
 						name: 'Get',
 						value: 'get',
-						description: 'Get anchor text data for a target',
-						action: 'Get anchor text',
+						action: 'Get data',
 					},
 				],
 				default: 'get',
 			},
 			{
-				displayName: 'Operation',
-				name: 'operation',
-				type: 'options',
-				noDataExpression: true,
-				displayOptions: {
-					show: {
-						resource: ['linkingDomains'],
-					},
-				},
-				options: [
-					{
-						name: 'Get',
-						value: 'get',
-						description: 'Get linking root domains for a target',
-						action: 'Get linking domains',
-					},
-				],
-				default: 'get',
-			},
-			{
-				displayName: 'Operation',
-				name: 'operation',
-				type: 'options',
-				noDataExpression: true,
-				displayOptions: {
-					show: {
-						resource: ['topPages'],
-					},
-				},
-				options: [
-					{
-						name: 'Get',
-						value: 'get',
-						description: 'Get top pages for a target domain',
-						action: 'Get top pages',
-					},
-				],
-				default: 'get',
-			},
-			{
-				displayName: 'Operation',
-				name: 'operation',
-				type: 'options',
-				noDataExpression: true,
-				displayOptions: {
-					show: {
-						resource: ['links'],
-					},
-				},
-				options: [
-					{
-						name: 'Get',
-						value: 'get',
-						description: 'Get individual links pointing to a target',
-						action: 'Get links',
-					},
-				],
-				default: 'get',
-			},
-			{
-				displayName: 'Operation',
-				name: 'operation',
-				type: 'options',
-				noDataExpression: true,
-				displayOptions: {
-					show: {
-						resource: ['globalTopPages'],
-					},
-				},
-				options: [
-					{
-						name: 'Get',
-						value: 'get',
-						description: 'Get globally top pages by page authority',
-						action: 'Get global top pages',
-					},
-				],
-				default: 'get',
-			},
-			{
-				displayName: 'Operation',
-				name: 'operation',
-				type: 'options',
-				noDataExpression: true,
-				displayOptions: {
-					show: {
-						resource: ['globalTopRootDomains'],
-					},
-				},
-				options: [
-					{
-						name: 'Get',
-						value: 'get',
-						description: 'Get globally top root domains by domain authority',
-						action: 'Get global top root domains',
-					},
-				],
-				default: 'get',
-			},
-			{
-				displayName: 'Operation',
-				name: 'operation',
-				type: 'options',
-				noDataExpression: true,
-				displayOptions: {
-					show: {
-						resource: ['linkIntersect'],
-					},
-				},
-				options: [
-					{
-						name: 'Get',
-						value: 'get',
-						description: 'Find domains that link to multiple targets',
-						action: 'Get link intersect',
-					},
-				],
-				default: 'get',
-			},
-			{
-				displayName: 'Operation',
-				name: 'operation',
-				type: 'options',
-				noDataExpression: true,
-				displayOptions: {
-					show: {
-						resource: ['finalRedirect'],
-					},
-				},
-				options: [
-					{
-						name: 'Get',
-						value: 'get',
-						description: 'Get final redirect URL for a target',
-						action: 'Get final redirect',
-					},
-				],
-				default: 'get',
-			},
-			{
-				displayName: 'Operation',
-				name: 'operation',
-				type: 'options',
-				noDataExpression: true,
-				displayOptions: {
-					show: {
-						resource: ['indexMetadata'],
-					},
-				},
-				options: [
-					{
-						name: 'Get',
-						value: 'get',
-						description: 'Get Moz index metadata',
-						action: 'Get index metadata',
-					},
-				],
-				default: 'get',
-			},
-			{
-				displayName: 'Operation',
-				name: 'operation',
-				type: 'options',
-				noDataExpression: true,
-				displayOptions: {
-					show: {
-						resource: ['usageData'],
-					},
-				},
-				options: [
-					{
-						name: 'Get',
-						value: 'get',
-						description: 'Get API usage data',
-						action: 'Get usage data',
-					},
-				],
-				default: 'get',
-			},
-			{
-				displayName: 'Target URL',
+				displayName: 'Target Site',
 				name: 'target',
 				type: 'string',
 				required: true,
 				displayOptions: {
 					show: {
-						resource: ['urlMetrics', 'anchorText', 'linkingDomains', 'topPages', 'links', 'finalRedirect'],
+						resource: ['siteMetrics', 'anchorText', 'linkingDomains', 'topPages', 'links'],
+					},
+					hide: {
+						operation: ['getMultiple'],
 					},
 				},
 				default: '',
-				placeholder: 'https://example.com',
-				description: 'The target URL or domain to analyze',
-			},
-			{
-				displayName: 'Target URLs',
-				name: 'targets',
-				type: 'string',
-				required: true,
-				displayOptions: {
-					show: {
-						resource: ['linkIntersect'],
-					},
-				},
-				default: '',
-				placeholder: 'https://example1.com, https://example2.com',
-				description: 'Comma-separated list of target URLs to find intersecting links',
+				placeholder: 'moz.com',
+				description: 'The target domain or URL to analyze',
 			},
 			{
 				displayName: 'Scope',
@@ -337,25 +135,78 @@ export class MozApi implements INodeType {
 				type: 'options',
 				displayOptions: {
 					show: {
-						resource: ['anchorText', 'linkingDomains', 'topPages', 'links'],
+						resource: ['siteMetrics', 'anchorText', 'linkingDomains', 'topPages', 'links'],
+					},
+					hide: {
+						operation: ['getMultiple'],
 					},
 				},
 				options: [
 					{
-						name: 'Page',
-						value: 'page',
+						name: 'Domain',
+						value: 'domain',
 					},
 					{
 						name: 'Subdomain',
 						value: 'subdomain',
 					},
 					{
-						name: 'Root Domain',
-						value: 'root_domain',
+						name: 'Subfolder',
+						value: 'subfolder',
+					},
+					{
+						name: 'URL',
+						value: 'url',
 					},
 				],
-				default: 'page',
-				description: 'The scope of the target',
+				default: 'domain',
+				description: 'The scope to define how the query is parsed',
+			},
+			{
+				displayName: 'Targets',
+				name: 'targets',
+				type: 'string',
+				required: true,
+				displayOptions: {
+					show: {
+						resource: ['siteMetrics'],
+						operation: ['getMultiple'],
+					},
+				},
+				default: '',
+				placeholder: 'moz.com, ahrefs.com',
+				description: 'Comma-separated list of domains to analyze',
+			},
+			{
+				displayName: 'Scope',
+				name: 'multipleScope',
+				type: 'options',
+				displayOptions: {
+					show: {
+						resource: ['siteMetrics'],
+						operation: ['getMultiple'],
+					},
+				},
+				options: [
+					{
+						name: 'Domain',
+						value: 'domain',
+					},
+					{
+						name: 'Subdomain',
+						value: 'subdomain',
+					},
+					{
+						name: 'Subfolder',
+						value: 'subfolder',
+					},
+					{
+						name: 'URL',
+						value: 'url',
+					},
+				],
+				default: 'domain',
+				description: 'The scope to define how the queries are parsed',
 			},
 			{
 				displayName: 'Limit',
@@ -363,7 +214,7 @@ export class MozApi implements INodeType {
 				type: 'number',
 				displayOptions: {
 					show: {
-						resource: ['anchorText', 'linkingDomains', 'topPages', 'links', 'globalTopPages', 'globalTopRootDomains', 'linkIntersect'],
+						resource: ['anchorText', 'linkingDomains', 'topPages', 'links', 'globalTopPages'],
 					},
 				},
 				typeOptions: {
@@ -381,30 +232,7 @@ export class MozApi implements INodeType {
 				default: {},
 				displayOptions: {
 					show: {
-						resource: ['urlMetrics'],
-						operation: ['get'],
-					},
-				},
-				options: [
-					{
-						displayName: 'Additional Targets',
-						name: 'additionalTargets',
-						type: 'string',
-						default: '',
-						description: 'Additional URLs to analyze (comma-separated, up to 50 total)',
-					},
-				],
-			},
-			{
-				displayName: 'Additional Fields',
-				name: 'additionalFields',
-				type: 'collection',
-				placeholder: 'Add Field',
-				default: {},
-				displayOptions: {
-					show: {
-						resource: ['anchorText', 'linkingDomains', 'topPages', 'links'],
-						operation: ['get'],
+						resource: ['links', 'linkingDomains'],
 					},
 				},
 				options: [
@@ -414,71 +242,20 @@ export class MozApi implements INodeType {
 						type: 'options',
 						options: [
 							{
-								name: 'Page Authority',
-								value: 'page_authority',
-							},
-							{
 								name: 'Domain Authority',
 								value: 'domain_authority',
 							},
 							{
-								name: 'Link Propensity',
-								value: 'link_propensity',
+								name: 'Page Authority',
+								value: 'page_authority',
 							},
 							{
 								name: 'Spam Score',
 								value: 'spam_score',
 							},
 						],
-						default: 'page_authority',
+						default: 'domain_authority',
 						description: 'How to sort the results',
-					},
-					{
-						displayName: 'Filter',
-						name: 'filter',
-						type: 'options',
-						options: [
-							{
-								name: 'All',
-								value: '',
-							},
-							{
-								name: 'External',
-								value: 'external',
-							},
-							{
-								name: 'Follow',
-								value: 'follow',
-							},
-							{
-								name: 'No Follow',
-								value: 'nofollow',
-							},
-						],
-						default: '',
-						description: 'Filter links by type',
-					},
-				],
-			},
-			{
-				displayName: 'Additional Fields',
-				name: 'additionalFields',
-				type: 'collection',
-				placeholder: 'Add Field',
-				default: {},
-				displayOptions: {
-					show: {
-						resource: ['linkIntersect'],
-						operation: ['get'],
-					},
-				},
-				options: [
-					{
-						displayName: 'Exclude Target',
-						name: 'excludeTarget',
-						type: 'string',
-						default: '',
-						description: 'Target URL that linking domains should NOT link to',
 					},
 				],
 			},
@@ -496,165 +273,65 @@ export class MozApi implements INodeType {
 			try {
 				let responseData: IDataObject | IDataObject[];
 
-				if (resource === 'urlMetrics') {
+				if (resource === 'siteMetrics') {
 					if (operation === 'get') {
 						const target = this.getNodeParameter('target', i) as string;
-						const additionalFields = this.getNodeParameter('additionalFields', i) as IDataObject;
-						
-						const targets = [target];
-						if (additionalFields.additionalTargets) {
-							const extraTargets = (additionalFields.additionalTargets as string)
-								.split(',')
-								.map((t) => t.trim())
-								.filter((t) => t);
-							targets.push(...extraTargets);
-						}
-
-						const body: IDataObject = {
-							targets,
-						};
-
-						responseData = await mozApiRequest.call(this, 'POST', '/url_metrics', body);
+						const scope = this.getNodeParameter('scope', i) as string;
+						responseData = await mozApiRequest.call(this, 'data.site.metrics.fetch', {
+							site_query: {
+								query: target,
+								scope,
+							},
+						});
+					} else if (operation === 'getMultiple') {
+						const targetsString = this.getNodeParameter('targets', i) as string;
+						const scope = this.getNodeParameter('multipleScope', i) as string;
+						const targets = targetsString.split(',').map((t) => t.trim()).filter((t) => t);
+						responseData = await mozApiRequest.call(this, 'data.site.metrics.fetch-multiple', {
+							site_queries: targets.map((t) => ({ query: t, scope })),
+						});
 					}
 				} else if (resource === 'anchorText') {
-					if (operation === 'get') {
-						const target = this.getNodeParameter('target', i) as string;
-						const scope = this.getNodeParameter('scope', i) as string;
-						const limit = this.getNodeParameter('limit', i) as number;
-						const additionalFields = this.getNodeParameter('additionalFields', i) as IDataObject;
-
-						const body: IDataObject = {
-							target,
-							scope,
-							limit,
-						};
-
-						if (additionalFields.sort) {
-							body.sort = additionalFields.sort;
-						}
-
-						responseData = await mozApiRequest.call(this, 'POST', '/anchor_text', body);
-					}
+					const target = this.getNodeParameter('target', i) as string;
+					const scope = this.getNodeParameter('scope', i) as string;
+					const limit = this.getNodeParameter('limit', i) as number;
+					responseData = await mozApiRequest.call(this, 'data.site.anchor-text.list', {
+						site_query: { query: target, scope },
+						limit,
+					});
 				} else if (resource === 'linkingDomains') {
-					if (operation === 'get') {
-						const target = this.getNodeParameter('target', i) as string;
-						const scope = this.getNodeParameter('scope', i) as string;
-						const limit = this.getNodeParameter('limit', i) as number;
-						const additionalFields = this.getNodeParameter('additionalFields', i) as IDataObject;
-
-						const body: IDataObject = {
-							target,
-							scope,
-							limit,
-						};
-
-						if (additionalFields.sort) {
-							body.sort = additionalFields.sort;
-						}
-						if (additionalFields.filter) {
-							body.filter = additionalFields.filter;
-						}
-
-						responseData = await mozApiRequest.call(this, 'POST', '/linking_root_domains', body);
-					}
+					const target = this.getNodeParameter('target', i) as string;
+					const scope = this.getNodeParameter('scope', i) as string;
+					const limit = this.getNodeParameter('limit', i) as number;
+					const additionalFields = this.getNodeParameter('additionalFields', i) as IDataObject;
+					const params: IDataObject = { site_query: { query: target, scope }, limit };
+					if (additionalFields.sort) params.sort = additionalFields.sort;
+					responseData = await mozApiRequest.call(this, 'data.site.linking-domain.list', params);
 				} else if (resource === 'topPages') {
-					if (operation === 'get') {
-						const target = this.getNodeParameter('target', i) as string;
-						const scope = this.getNodeParameter('scope', i) as string;
-						const limit = this.getNodeParameter('limit', i) as number;
-						const additionalFields = this.getNodeParameter('additionalFields', i) as IDataObject;
-
-						const body: IDataObject = {
-							target,
-							scope,
-							limit,
-						};
-
-						if (additionalFields.sort) {
-							body.sort = additionalFields.sort;
-						}
-
-						responseData = await mozApiRequest.call(this, 'POST', '/top_pages', body);
-					}
+					const target = this.getNodeParameter('target', i) as string;
+					const scope = this.getNodeParameter('scope', i) as string;
+					const limit = this.getNodeParameter('limit', i) as number;
+					responseData = await mozApiRequest.call(this, 'data.site.top-page.list', {
+						site_query: { query: target, scope },
+						limit,
+					});
 				} else if (resource === 'links') {
-					if (operation === 'get') {
-						const target = this.getNodeParameter('target', i) as string;
-						const scope = this.getNodeParameter('scope', i) as string;
-						const limit = this.getNodeParameter('limit', i) as number;
-						const additionalFields = this.getNodeParameter('additionalFields', i) as IDataObject;
-
-						const body: IDataObject = {
-							target,
-							target_scope: scope,
-							limit,
-						};
-
-						if (additionalFields.sort) {
-							body.sort = additionalFields.sort;
-						}
-						if (additionalFields.filter) {
-							body.filter = additionalFields.filter;
-						}
-
-						responseData = await mozApiRequest.call(this, 'POST', '/links', body);
-					}
+					const target = this.getNodeParameter('target', i) as string;
+					const scope = this.getNodeParameter('scope', i) as string;
+					const limit = this.getNodeParameter('limit', i) as number;
+					const additionalFields = this.getNodeParameter('additionalFields', i) as IDataObject;
+					const params: IDataObject = { site_query: { query: target, scope }, limit };
+					if (additionalFields.sort) params.sort = additionalFields.sort;
+					responseData = await mozApiRequest.call(this, 'data.site.link.list', params);
 				} else if (resource === 'globalTopPages') {
-					if (operation === 'get') {
-						const limit = this.getNodeParameter('limit', i) as number;
-
-						const body: IDataObject = {
-							limit,
-						};
-
-						responseData = await mozApiRequest.call(this, 'POST', '/global_top_pages', body);
-					}
-				} else if (resource === 'globalTopRootDomains') {
-					if (operation === 'get') {
-						const limit = this.getNodeParameter('limit', i) as number;
-
-						const body: IDataObject = {
-							limit,
-						};
-
-						responseData = await mozApiRequest.call(this, 'POST', '/global_top_root_domains', body);
-					}
-				} else if (resource === 'linkIntersect') {
-					if (operation === 'get') {
-						const targetsString = this.getNodeParameter('targets', i) as string;
-						const limit = this.getNodeParameter('limit', i) as number;
-						const additionalFields = this.getNodeParameter('additionalFields', i) as IDataObject;
-
-						const targets = targetsString.split(',').map((t) => t.trim()).filter((t) => t);
-
-						const body: IDataObject = {
-							targets,
-							limit,
-						};
-
-						if (additionalFields.excludeTarget) {
-							body.exclude_target = additionalFields.excludeTarget;
-						}
-
-						responseData = await mozApiRequest.call(this, 'POST', '/link_intersect', body);
-					}
-				} else if (resource === 'finalRedirect') {
-					if (operation === 'get') {
-						const target = this.getNodeParameter('target', i) as string;
-
-						const body: IDataObject = {
-							target,
-						};
-
-						responseData = await mozApiRequest.call(this, 'POST', '/final_redirect', body);
-					}
-				} else if (resource === 'indexMetadata') {
-					if (operation === 'get') {
-						responseData = await mozApiRequest.call(this, 'GET', '/index_metadata');
-					}
-				} else if (resource === 'usageData') {
-					if (operation === 'get') {
-						responseData = await mozApiRequest.call(this, 'GET', '/usage_data');
-					}
+					const limit = this.getNodeParameter('limit', i) as number;
+					responseData = await mozApiRequest.call(this, 'data.global.top-page.list', {
+						limit,
+					});
+				} else if (resource === 'quota') {
+					responseData = await mozApiRequest.call(this, 'quota.lookup', {
+						path: 'api.limits.data.rows',
+					});
 				}
 
 				if (responseData! !== undefined) {
@@ -676,4 +353,3 @@ export class MozApi implements INodeType {
 		return [returnData];
 	}
 }
-

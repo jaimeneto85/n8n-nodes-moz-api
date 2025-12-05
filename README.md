@@ -1,10 +1,10 @@
 # n8n-nodes-moz-api
 
-This is an n8n community node for the [Moz Links API V2](https://moz.com/help/links-api). It enables you to integrate Moz's SEO data into your n8n workflows.
+This is an n8n community node for the [Moz Links API](https://moz.com/help/links-api). It enables you to integrate Moz's SEO data into your n8n workflows.
 
 ## Features
 
-This node provides access to all major Moz Links API V2 endpoints:
+This node provides access to all major Moz Links API endpoints:
 
 | Resource | Description |
 |----------|-------------|
@@ -37,11 +37,13 @@ npm install @jaimeflneto/n8n-nodes-moz-api
 
 ## Credentials
 
-To use this node, you need Moz API credentials:
+To use this node, you need a Moz API token:
 
 1. Sign up for a [Moz API account](https://moz.com/products/api)
-2. Get your **Access ID** and **Secret Key** from your Moz account dashboard
-3. In n8n, create new credentials for "Moz API" and enter your Access ID and Secret Key
+2. Go to the [Moz API dashboard](https://moz.com/products/api/dashboard) to create and view your API tokens
+3. In n8n, create new credentials for "Moz API" and enter your **API Token**
+
+The node uses the `x-moz-token` header for authentication as specified in the [Moz API documentation](https://moz.com/help/links-api).
 
 ## Usage Examples
 
@@ -87,4 +89,3 @@ For detailed API documentation, visit the [Moz Links API Help](https://moz.com/h
 ## Author
 
 Jaime Neto - [@jaimeflneto](https://github.com/jaimeflneto)
-

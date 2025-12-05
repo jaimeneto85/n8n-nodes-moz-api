@@ -1,52 +1,54 @@
 import type {
-	IAuthenticateGeneric,
+	ICredentialDataDecryptedObject,
 	ICredentialTestRequest,
 	ICredentialType,
+	IHttpRequestOptions,
 	INodeProperties,
 } from 'n8n-workflow';
 
 export class MozApi implements ICredentialType {
 	name = 'mozApi';
 	displayName = 'Moz API';
-	documentationUrl = 'https://moz.com/help/links-api';
+	documentationUrl = 'https://moz.com/api/docs';
 	properties: INodeProperties[] = [
 		{
-			displayName: 'Access ID',
-			name: 'accessId',
-			type: 'string',
-			default: '',
-			required: true,
-			description: 'Your Moz API Access ID',
-		},
-		{
-			displayName: 'Secret Key',
-			name: 'secretKey',
+			displayName: 'API Token',
+			name: 'apiToken',
 			type: 'string',
 			typeOptions: {
 				password: true,
 			},
 			default: '',
 			required: true,
-			description: 'Your Moz API Secret Key',
+			description: 'Your Moz API Token from the Moz API dashboard',
 		},
 	];
 
-	authenticate: IAuthenticateGeneric = {
-		type: 'generic',
-		properties: {
-			auth: {
-				username: '={{$credentials.accessId}}',
-				password: '={{$credentials.secretKey}}',
+	test: ICredentialTestRequest = {
+		request: {
+			baseURL: 'https://api.moz.com',
+			url: '/jsonrpc',
+			method: 'POST',
+			body: {
+				jsonrpc: '2.0',
+				id: 'n8n-moz-credential-test-1234567890',
+				method: 'quota.lookup',
+				params: {
+					data: {
+						path: 'api.limits.data.rows',
+					},
+				},
 			},
 		},
 	};
 
-	test: ICredentialTestRequest = {
-		request: {
-			baseURL: 'https://lsapi.seomoz.com/v2',
-			url: '/usage_data',
-			method: 'GET',
-		},
-	};
+	async authenticate(
+		credentials: ICredentialDataDecryptedObject,
+		requestOptions: IHttpRequestOptions,
+	): Promise<IHttpRequestOptions> {
+		requestOptions.headers = requestOptions.headers ?? {};
+		requestOptions.headers['x-moz-token'] = credentials.apiToken as string;
+		requestOptions.headers['Content-Type'] = 'application/json';
+		return requestOptions;
+	}
 }
-
